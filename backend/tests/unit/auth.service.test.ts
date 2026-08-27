@@ -6,9 +6,11 @@ import {
   generateRegistrationOtp,
   generateToken,
   hashPassword,
+  requestRegistration,
   resendRegistrationOtp,
   verifyJwt,
 } from '../../src/modules/auth/auth.service.js';
+import { UserModel } from '../../src/modules/auth/auth.model.js';
 import {
   registrationStore,
   type IPendingRegistration,
@@ -79,8 +81,9 @@ describe('registration OTP resend', () => {
     const existing = pendingRegistration();
     jest.spyOn(registrationStore, 'find').mockResolvedValue(existing);
     const save = jest.spyOn(registrationStore, 'save').mockResolvedValue();
+    const deliver = jest.fn().mockResolvedValue(undefined);
 
-    const result = await resendRegistrationOtp({ email: existing.email });
+    const result = await resendRegistrationOtp({ email: existing.email }, deliver);
 
     expect(result).toMatchObject({ email: existing.email, resendAvailableInSeconds: 60 });
     expect(save).toHaveBeenCalledWith(
@@ -93,5 +96,36 @@ describe('registration OTP resend', () => {
       }),
       600,
     );
+    expect(deliver).toHaveBeenCalledTimes(1);
+    const [deliveredRegistration, deliveredOtp] = deliver.mock.calls[0];
+    expect(deliveredRegistration.email).toBe(existing.email);
+    expect(deliveredOtp).toMatch(/^\d{6}$/);
+    expect(compareOtp(existing.email, deliveredOtp, deliveredRegistration.otpDigest)).toBe(true);
+  });
+});
+
+describe('registration OTP request', () => {
+  afterEach(() => jest.restoreAllMocks());
+
+  it('stores the same OTP that it hands to email delivery', async () => {
+    jest.spyOn(UserModel, 'exists').mockResolvedValue(null);
+    const save = jest.spyOn(registrationStore, 'save').mockResolvedValue();
+    const deliver = jest.fn().mockResolvedValue(undefined);
+
+    const result = await requestRegistration(
+      { name: 'Guest User', email: 'guest@example.com', password: 'Programme123' },
+      deliver,
+    );
+
+    expect(result).toMatchObject({
+      email: 'guest@example.com',
+      expiresInSeconds: 600,
+      resendAvailableInSeconds: 60,
+    });
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(deliver).toHaveBeenCalledTimes(1);
+    const [deliveredRegistration, deliveredOtp] = deliver.mock.calls[0];
+    expect(deliveredOtp).toMatch(/^\d{6}$/);
+    expect(compareOtp(result.email, deliveredOtp, deliveredRegistration.otpDigest)).toBe(true);
   });
 });

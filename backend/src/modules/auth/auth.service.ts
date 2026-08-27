@@ -68,7 +68,12 @@ const deliverOtp = async (registration: IPendingRegistration, otp: string): Prom
   });
 };
 
-export const requestRegistration = async (dto: RegisterDTO): Promise<IRegistrationPending> => {
+type OtpDelivery = typeof deliverOtp;
+
+export const requestRegistration = async (
+  dto: RegisterDTO,
+  deliver: OtpDelivery = deliverOtp,
+): Promise<IRegistrationPending> => {
   if (await UserModel.exists({ email: dto.email }))
     throw new ApiError(409, 'An account with this email already exists');
   const otp = generateRegistrationOtp();
@@ -85,7 +90,7 @@ export const requestRegistration = async (dto: RegisterDTO): Promise<IRegistrati
   };
   await registrationStore.save(pending, env.OTP_TTL_SECONDS);
   try {
-    await deliverOtp(pending, otp);
+    await deliver(pending, otp);
   } catch (error) {
     await registrationStore.remove(dto.email);
     throw error;
@@ -95,6 +100,7 @@ export const requestRegistration = async (dto: RegisterDTO): Promise<IRegistrati
 
 export const resendRegistrationOtp = async (
   dto: ResendRegistrationOtpDTO,
+  deliver: OtpDelivery = deliverOtp,
 ): Promise<IRegistrationPending> => {
   const existing = await registrationStore.find(dto.email);
   if (!existing || existing.expiresAt <= Date.now())
@@ -117,7 +123,7 @@ export const resendRegistrationOtp = async (
   };
   await registrationStore.save(refreshed, env.OTP_TTL_SECONDS);
   try {
-    await deliverOtp(refreshed, otp);
+    await deliver(refreshed, otp);
   } catch (error) {
     const remainingSeconds = Math.max(1, Math.ceil((existing.expiresAt - Date.now()) / 1000));
     await registrationStore.save(existing, remainingSeconds);
