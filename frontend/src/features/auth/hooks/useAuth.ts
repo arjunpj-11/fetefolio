@@ -11,6 +11,10 @@ import { useMutation } from '@tanstack/react-query';
 import { apiClient } from '../../../shared/api/axiosClient';
 import { useAuthStore } from '../store';
 
+// Password hashing plus hosted email delivery can exceed the shorter timeout used
+// by ordinary catalogue requests when the API is running on a low-power instance.
+const OTP_DELIVERY_TIMEOUT_MS = 30_000;
+
 const postAuth = async (
   path: 'login' | 'verify-registration',
   dto: LoginDTO | VerifyRegistrationDTO,
@@ -20,7 +24,11 @@ const postRegistrationStep = async (
   path: 'register' | 'resend-registration-otp',
   dto: RegisterDTO | ResendRegistrationOtpDTO,
 ): Promise<IRegistrationPending> =>
-  (await apiClient.post<IApiResponse<IRegistrationPending>>(`/auth/${path}`, dto)).data.data;
+  (
+    await apiClient.post<IApiResponse<IRegistrationPending>>(`/auth/${path}`, dto, {
+      timeout: OTP_DELIVERY_TIMEOUT_MS,
+    })
+  ).data.data;
 export const useLogin = () => {
   const setAuth = useAuthStore((state) => state.setAuth);
   return useMutation({

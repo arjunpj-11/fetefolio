@@ -22,8 +22,12 @@ apiClient.interceptors.response.use(
     return Promise.reject(error);
   },
 );
-export const getApiMessage = (error: unknown): string => {
+export const getApiMessage = (
+  error: unknown,
+  timeoutMessage = 'The request took too long. Please try again.',
+): string => {
   if (!axios.isAxiosError<{ message?: string }>(error)) return 'Something unexpected happened.';
+  if (error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT') return timeoutMessage;
   if (!error.response) return 'The booking service is offline. Start the full app and try again.';
   return error.response.data.message ?? 'Unable to reach Fetefolio. Please try again.';
 };

@@ -23,6 +23,9 @@ import {
   useVerifyRegistration,
 } from '../hooks/useAuth';
 
+const getOtpApiMessage = (error: unknown): string =>
+  getApiMessage(error, 'Sending the verification email took too long. Please try again.');
+
 function LoginForm() {
   const mutation = useLogin();
   const navigate = useNavigate();
@@ -155,7 +158,7 @@ function OtpVerificationForm({
         )}
         {resend.isError && (
           <p className="form-alert" role="alert">
-            {getApiMessage(resend.error)}
+            {getOtpApiMessage(resend.error)}
           </p>
         )}
         {resend.isSuccess && (
@@ -244,7 +247,7 @@ function RegisterForm() {
       <p className="field-hint">8+ characters, with an uppercase letter and a number.</p>
       {mutation.isError && (
         <p className="form-alert" role="alert">
-          {getApiMessage(mutation.error)}
+          {getOtpApiMessage(mutation.error)}
         </p>
       )}
       <Button type="submit" disabled={mutation.isPending}>
