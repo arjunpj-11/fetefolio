@@ -18,10 +18,10 @@ Open `http://localhost:5173`. API docs are at `http://localhost:5055/api/docs`.
 
 Demo accounts after seeding:
 
-| Role           | Email                  | Password       |
-| -------------- | ---------------------- | -------------- |
-| Customer       | `guest@programme.test` | `Programme123` |
-| Provider/admin | `admin@programme.test` | `Programme123` |
+| Role           | Email             | Password   |
+| -------------- | ----------------- | ---------- |
+| Customer       | `user@gmail.com`  | `User123`  |
+| Provider/admin | `admin@gmail.com` | `Admin123` |
 
 ## Commands
 
@@ -33,6 +33,7 @@ npm run typecheck  # strict checks without emitting files
 npm run format     # format the project with Prettier
 npm run check      # formatting, types, tests and production build
 npm run seed       # reset and populate demo data
+npm run seed:accounts # safely create/update only the demo login accounts
 ```
 
 Run one app independently with `npm run dev -w frontend` or `npm run dev -w backend`.

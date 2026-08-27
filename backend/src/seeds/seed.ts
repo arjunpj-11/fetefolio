@@ -61,10 +61,13 @@ const run = async (): Promise<void> => {
       dateLabel: 'Event dates',
     },
   ]);
-  const password = await hashPassword('Programme123');
+  const [adminPassword, userPassword] = await Promise.all([
+    hashPassword('Admin123'),
+    hashPassword('User123'),
+  ]);
   const [admin, user] = await UserModel.create([
-    { name: 'Maya Kapoor', email: 'admin@programme.test', password, role: 'admin' },
-    { name: 'Arjun Mehta', email: 'guest@programme.test', password, role: 'user' },
+    { name: 'Admin', email: 'admin@gmail.com', password: adminPassword, role: 'admin' },
+    { name: 'User', email: 'user@gmail.com', password: userPassword, role: 'user' },
   ]);
   if (!admin || !user) throw new Error('Seed users could not be created');
   const services = await ServiceModel.create([
@@ -234,9 +237,7 @@ const run = async (): Promise<void> => {
       status: 'confirmed',
     });
   }
-  console.info(
-    'Seed complete. Admin: admin@programme.test / Programme123 · User: guest@programme.test / Programme123',
-  );
+  console.info('Seed complete. Admin: admin@gmail.com / Admin123 · User: user@gmail.com / User123');
 };
 void run()
   .catch((error: unknown) => {

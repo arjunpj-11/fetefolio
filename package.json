@@ -16,7 +16,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "npm run format:check && npm run typecheck && npm test && npm run build",
-    "seed": "npm run seed -w backend"
+    "seed": "npm run seed -w backend",
+    "seed:accounts": "npm run seed:accounts -w backend"
   },
   "devDependencies": {
     "concurrently": "^9.1.2",

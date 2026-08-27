@@ -3,12 +3,13 @@ import { z } from 'zod';
 
 const developmentJwtSecret = 'development-only-secret-change-me';
 const developmentOtpSecret = 'development-otp-secret-change-me';
+const developmentMongoUri = 'mongodb://127.0.0.1:27017/the-programme';
 
 const envSchema = z
   .object({
     NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
     PORT: z.coerce.number().int().positive().default(5055),
-    MONGODB_URI: z.string().min(1).default('mongodb://127.0.0.1:27017/the-programme'),
+    MONGODB_URI: z.string().min(1).default(developmentMongoUri),
     JWT_SECRET: z.string().min(16).default(developmentJwtSecret),
     JWT_EXPIRES_IN: z.string().default('7d'),
     REDIS_URL: z.string().url().default('redis://127.0.0.1:6379'),
@@ -43,6 +44,9 @@ const envSchema = z
       });
   });
 
-const parsed = envSchema.safeParse(process.env);
+const parsed = envSchema.safeParse({
+  ...process.env,
+  MONGODB_URI: process.env.MONGODB_URI ?? process.env.MONGO_URI ?? developmentMongoUri,
+});
 if (!parsed.success) throw new Error(`Invalid environment configuration: ${parsed.error.message}`);
 export const env = parsed.data;

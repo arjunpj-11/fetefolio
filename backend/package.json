@@ -10,7 +10,8 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "jest --runInBand",
     "test:watch": "jest --watch",
-    "seed": "tsx src/seeds/seed.ts"
+    "seed": "tsx src/seeds/seed.ts",
+    "seed:accounts": "tsx src/seeds/seed-accounts.ts"
   },
   "dependencies": {
     "@programme/contracts": "1.0.0",
