@@ -7,7 +7,7 @@ const accounts = [
   {
     name: 'Admin',
     email: 'admin@gmail.com',
-    password: 'Admin123',
+    password: 'admin123',
     role: 'admin' as const,
   },
   {
@@ -32,7 +32,7 @@ const run = async (): Promise<void> => {
   );
 
   console.info(
-    'Account seed complete. Admin: admin@gmail.com / Admin123 · User: user@gmail.com / User123',
+    'Account seed complete. Admin: admin@gmail.com / admin123 · User: user@gmail.com / User123',
   );
 };
 

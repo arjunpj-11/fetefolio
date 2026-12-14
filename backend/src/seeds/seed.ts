@@ -9,13 +9,7 @@ import { calculateTotalPrice } from '../shared/utils/priceCalculator.js';
 
 const run = async (): Promise<void> => {
   await connectDatabase();
-  await Promise.all([
-    BookingModel.deleteMany({}),
-    ServiceModel.deleteMany({}),
-    ServiceTypeModel.deleteMany({}),
-    UserModel.deleteMany({}),
-  ]);
-  await ServiceTypeModel.create([
+  const serviceTypes = [
     {
       slug: 'venue',
       label: 'Venues',
@@ -60,17 +54,34 @@ const run = async (): Promise<void> => {
       capacityLabel: 'Audience capacity',
       dateLabel: 'Event dates',
     },
-  ]);
+  ];
+  await ServiceTypeModel.bulkWrite(
+    serviceTypes.map((serviceType) => ({
+      updateOne: {
+        filter: { slug: serviceType.slug },
+        update: { $set: serviceType },
+        upsert: true,
+      },
+    })),
+  );
   const [adminPassword, userPassword] = await Promise.all([
-    hashPassword('Admin123'),
+    hashPassword('admin123'),
     hashPassword('User123'),
   ]);
-  const [admin, user] = await UserModel.create([
-    { name: 'Admin', email: 'admin@gmail.com', password: adminPassword, role: 'admin' },
-    { name: 'User', email: 'user@gmail.com', password: userPassword, role: 'user' },
+  const [admin, user] = await Promise.all([
+    UserModel.findOneAndUpdate(
+      { email: 'admin@gmail.com' },
+      { $set: { name: 'Admin', password: adminPassword, role: 'admin' } },
+      { new: true, upsert: true, setDefaultsOnInsert: true },
+    ),
+    UserModel.findOneAndUpdate(
+      { email: 'user@gmail.com' },
+      { $set: { name: 'User', password: userPassword, role: 'user' } },
+      { new: true, upsert: true, setDefaultsOnInsert: true },
+    ),
   ]);
   if (!admin || !user) throw new Error('Seed users could not be created');
-  const services = await ServiceModel.create([
+  const serviceData = [
     {
       title: 'The Marigold Courtyard Haveli',
       category: 'venue',
@@ -213,7 +224,16 @@ const run = async (): Promise<void> => {
       provider: admin._id,
       isActive: true,
     },
-  ]);
+  ];
+  const services = await Promise.all(
+    serviceData.map((service) =>
+      ServiceModel.findOneAndUpdate(
+        { title: service.title },
+        { $set: service },
+        { new: true, upsert: true, setDefaultsOnInsert: true },
+      ),
+    ),
+  );
   const firstService = services[0];
   if (firstService) {
     const startDate = new Date();
@@ -222,22 +242,26 @@ const run = async (): Promise<void> => {
     const endDate = new Date(startDate);
     endDate.setUTCDate(endDate.getUTCDate() + 1);
     endDate.setUTCHours(23, 59, 59, 999);
-    await BookingModel.create({
-      user: user._id,
-      service: firstService._id,
-      startDate,
-      endDate,
-      ...calculateTotalPrice(startDate, endDate, firstService.pricePerDay),
-      contactDetails: {
-        name: user.name,
-        phone: '+91 98765 40000',
-        email: user.email,
-        note: 'Please call in the afternoon to confirm event arrangements.',
+    await BookingModel.findOneAndUpdate(
+      { user: user._id, service: firstService._id, status: 'confirmed' },
+      {
+        $set: {
+          startDate,
+          endDate,
+          ...calculateTotalPrice(startDate, endDate, firstService.pricePerDay),
+          contactDetails: {
+            name: user.name,
+            phone: '+91 98765 40000',
+            email: user.email,
+            note: 'Please call in the afternoon to confirm event arrangements.',
+          },
+          status: 'confirmed',
+        },
       },
-      status: 'confirmed',
-    });
+      { upsert: true, setDefaultsOnInsert: true },
+    );
   }
-  console.info('Seed complete. Admin: admin@gmail.com / Admin123 · User: user@gmail.com / User123');
+  console.info('Seed complete. Admin: admin@gmail.com / admin123 · User: user@gmail.com / User123');
 };
 void run()
   .catch((error: unknown) => {

@@ -36,6 +36,22 @@ describe('HTTP route integration', () => {
     expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173');
   });
 
+  it('allows an explicitly configured additional browser origin for CORS', async () => {
+    const response = await request(server)
+      .get('/api/health')
+      .set('Origin', 'http://localhost:5174')
+      .expect(200);
+    expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5174');
+  });
+
+  it('does not allow unconfigured browser origins for CORS', async () => {
+    const response = await request(server)
+      .get('/api/health')
+      .set('Origin', 'https://untrusted.example')
+      .expect(200);
+    expect(response.headers['access-control-allow-origin']).toBeUndefined();
+  });
+
   it('validates auth registration before persistence', async () => {
     const response = await request(server)
       .post('/api/auth/register')

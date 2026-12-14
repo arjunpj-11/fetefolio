@@ -18,6 +18,7 @@ const envSchema = z
     OTP_RESEND_COOLDOWN_SECONDS: z.coerce.number().int().min(30).max(300).default(60),
     OTP_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(10).default(5),
     CLIENT_URL: z.string().url().default('http://localhost:5173'),
+    CORS_ALLOWED_ORIGINS: z.string().optional(),
     SMTP_HOST: z.string().optional(),
     SMTP_PORT: z.coerce.number().int().positive().default(587),
     SMTP_USER: z.string().optional(),

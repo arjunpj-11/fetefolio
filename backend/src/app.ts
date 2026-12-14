@@ -15,12 +15,32 @@ import { adminRouter } from './modules/admin/admin.routes.js';
 import { errorHandler, notFoundHandler } from './shared/middlewares/error.middleware.js';
 import { ApiResponse } from './shared/utils/ApiResponse.js';
 
+const normalizeOrigin = (url: string): string => {
+  const origin = new URL(url).origin;
+  if (!['http:', 'https:'].includes(new URL(origin).protocol))
+    throw new Error(`CORS origin must use HTTP or HTTPS: ${url}`);
+  return origin;
+};
+
 export const createApp = (): express.Express => {
   const app = express();
-  const clientOrigin = new URL(env.CLIENT_URL).origin;
+  const allowedOrigins = new Set([
+    normalizeOrigin(env.CLIENT_URL),
+    ...(env.CORS_ALLOWED_ORIGINS ?? '')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean)
+      .map(normalizeOrigin),
+  ]);
   app.disable('x-powered-by');
   app.use(helmet({ contentSecurityPolicy: false }));
-  app.use(cors({ origin: clientOrigin, credentials: true }));
+  app.use(
+    cors({
+      origin: (requestOrigin, callback) =>
+        callback(null, !requestOrigin || allowedOrigins.has(requestOrigin)),
+      credentials: true,
+    }),
+  );
   app.use(express.json({ limit: '100kb' }));
   app.use(express.urlencoded({ extended: false, limit: '100kb' }));
   app.use(mongoSanitize({ replaceWith: '_' }));

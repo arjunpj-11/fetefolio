@@ -21,7 +21,7 @@ Demo accounts after seeding:
 | Role           | Email             | Password   |
 | -------------- | ----------------- | ---------- |
 | Customer       | `user@gmail.com`  | `User123`  |
-| Provider/admin | `admin@gmail.com` | `Admin123` |
+| Provider/admin | `admin@gmail.com` | `admin123` |
 
 ## Commands
 
@@ -32,7 +32,7 @@ npm test           # backend unit/integration + frontend component tests
 npm run typecheck  # strict checks without emitting files
 npm run format     # format the project with Prettier
 npm run check      # formatting, types, tests and production build
-npm run seed       # reset and populate demo data
+npm run seed       # create or refresh demo data without deleting other records
 npm run seed:accounts # safely create/update only the demo login accounts
 ```
 
