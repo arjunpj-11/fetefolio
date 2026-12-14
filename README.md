@@ -48,6 +48,17 @@ Deploy the two workspaces as separate services after running `npm run check`:
 - Set `CLIENT_URL` to the exact public frontend origin. Configure the remaining production values from `backend/.env.example` in the hosting provider's secret manager.
 - Use managed MongoDB and Redis services. Production startup rejects the development JWT and OTP secrets.
 
+### Vercel + Render
+
+This repository is ready to deploy with the frontend on Vercel and the API on Render:
+
+1. In Render, select **New > Blueprint**, connect this GitHub repository, and use `render.yaml`. The blueprint creates `fetefolio-api` and an internal Render Key Value instance for Redis.
+2. During Blueprint creation, provide `MONGODB_URI`, `RESEND_API_KEY`, `MAIL_FROM`, and the three Cloudinary values. Use a MongoDB Atlas connection string (or another managed MongoDB URL) for `MONGODB_URI`. Render generates the JWT and OTP secrets automatically.
+3. Once Render provides the API URL, create a Vercel project from the same repository. `vercel.json` builds `frontend` and configures SPA routing. Add `VITE_API_URL` as a production environment variable with the exact value `https://YOUR-RENDER-API.onrender.com/api`, then deploy.
+4. Copy the Vercel production URL into Render's `CLIENT_URL` environment variable and redeploy the API. This completes the API CORS allowlist.
+
+The Render free plan may spin down after inactivity. The service health endpoint is `GET /api/health`.
+
 ## Submission checklist
 
 Submit the source through a Git repository or a clean ZIP. Include `package.json`, `package-lock.json`, `packages/`, `backend/src`, `backend/tests`, `frontend/src`, public assets, configuration files, `README.md` and `docs/`. Exclude `node_modules`, generated `dist` folders, TypeScript build-info files, `.DS_Store` and every real `.env` file. Keep both `.env.example` files so reviewers can configure the project without receiving secrets.
